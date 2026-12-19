@@ -1,0 +1,219 @@
+RUN 1
+Limit  (cost=2672.56..2672.57 rows=5 width=82) (actual time=22.172..22.176 rows=5 loops=1)
+  Buffers: shared hit=1808
+  ->  Sort  (cost=2672.56..2672.86 rows=120 width=82) (actual time=22.171..22.174 rows=5 loops=1)
+        Sort Key: ps.revenue DESC, p.sku
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=1808
+        ->  Nested Loop  (cost=2663.02..2670.57 rows=120 width=82) (actual time=22.075..22.146 rows=92 loops=1)
+              Buffers: shared hit=1808
+              ->  Hash Join  (cost=2662.88..2666.40 rows=120 width=75) (actual time=22.063..22.098 rows=92 loops=1)
+                    Hash Cond: (p.product_id = ps.product_id)
+                    Buffers: shared hit=1798
+                    ->  Seq Scan on product p  (cost=0.00..3.20 rows=120 width=39) (actual time=0.010..0.019 rows=120 loops=1)
+                          Buffers: shared hit=2
+                    ->  Hash  (cost=2661.38..2661.38 rows=120 width=44) (actual time=22.046..22.048 rows=92 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                          Buffers: shared hit=1796
+                          ->  Subquery Scan on ps  (cost=2658.68..2661.38 rows=120 width=44) (actual time=21.992..22.028 rows=92 loops=1)
+                                Buffers: shared hit=1796
+                                ->  HashAggregate  (cost=2658.68..2660.18 rows=120 width=44) (actual time=21.991..22.019 rows=92 loops=1)
+                                      Group Key: i.product_id
+                                      Batches: 1  Memory Usage: 96kB
+                                      Buffers: shared hit=1796
+                                      ->  Nested Loop  (cost=1424.76..2650.30 rows=670 width=14) (actual time=5.632..21.590 rows=711 loops=1)
+                                            Buffers: shared hit=1796
+                                            ->  Hash Join  (cost=1424.46..2496.14 rows=335 width=8) (actual time=5.617..20.234 rows=356 loops=1)
+                                                  Hash Cond: (pay.order_id = o.order_id)
+                                                  Buffers: shared hit=724
+                                                  ->  Seq Scan on payment pay  (cost=0.00..969.64 rows=38867 width=4) (actual time=0.008..9.317 rows=38843 loops=1)
+                                                        Filter: (payment_status = 'paid'::text)
+                                                        Rows Removed by Filter: 10248
+                                                        Buffers: shared hit=356
+                                                  ->  Hash  (cost=1418.00..1418.00 rows=517 width=4) (actual time=5.585..5.586 rows=523 loops=1)
+                                                        Buckets: 1024  Batches: 1  Memory Usage: 27kB
+                                                        Buffers: shared hit=368
+                                                        ->  Seq Scan on orders o  (cost=0.00..1418.00 rows=517 width=4) (actual time=0.014..5.523 rows=523 loops=1)
+                                                              Filter: ((order_date >= '2026-12-01'::date) AND (order_date < '2026-12-08'::date) AND (order_status <> 'canceled'::text))
+                                                              Rows Removed by Filter: 59477
+                                                              Buffers: shared hit=368
+                                            ->  Index Scan using order_item_pkey on order_item i  (cost=0.29..0.44 rows=2 width=18) (actual time=0.003..0.003 rows=2 loops=356)
+                                                  Index Cond: (order_id = pay.order_id)
+                                                  Buffers: shared hit=1072
+              ->  Memoize  (cost=0.14..0.26 rows=1 width=15) (actual time=0.000..0.000 rows=1 loops=92)
+                    Cache Key: p.brand_id
+                    Cache Mode: logical
+                    Hits: 87  Misses: 5  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                    Buffers: shared hit=10
+                    ->  Index Scan using brand_pkey on brand b  (cost=0.13..0.25 rows=1 width=15) (actual time=0.002..0.002 rows=1 loops=5)
+                          Index Cond: (brand_id = p.brand_id)
+                          Buffers: shared hit=10
+Planning:
+  Buffers: shared hit=40
+Planning Time: 0.529 ms
+Execution Time: 22.293 ms
+
+RUN 2
+Limit  (cost=2672.56..2672.57 rows=5 width=82) (actual time=18.435..18.438 rows=5 loops=1)
+  Buffers: shared hit=1808
+  ->  Sort  (cost=2672.56..2672.86 rows=120 width=82) (actual time=18.434..18.437 rows=5 loops=1)
+        Sort Key: ps.revenue DESC, p.sku
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=1808
+        ->  Nested Loop  (cost=2663.02..2670.57 rows=120 width=82) (actual time=18.340..18.409 rows=92 loops=1)
+              Buffers: shared hit=1808
+              ->  Hash Join  (cost=2662.88..2666.40 rows=120 width=75) (actual time=18.331..18.365 rows=92 loops=1)
+                    Hash Cond: (p.product_id = ps.product_id)
+                    Buffers: shared hit=1798
+                    ->  Seq Scan on product p  (cost=0.00..3.20 rows=120 width=39) (actual time=0.007..0.016 rows=120 loops=1)
+                          Buffers: shared hit=2
+                    ->  Hash  (cost=2661.38..2661.38 rows=120 width=44) (actual time=18.319..18.321 rows=92 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                          Buffers: shared hit=1796
+                          ->  Subquery Scan on ps  (cost=2658.68..2661.38 rows=120 width=44) (actual time=18.269..18.305 rows=92 loops=1)
+                                Buffers: shared hit=1796
+                                ->  HashAggregate  (cost=2658.68..2660.18 rows=120 width=44) (actual time=18.268..18.296 rows=92 loops=1)
+                                      Group Key: i.product_id
+                                      Batches: 1  Memory Usage: 96kB
+                                      Buffers: shared hit=1796
+                                      ->  Nested Loop  (cost=1424.76..2650.30 rows=670 width=14) (actual time=5.761..17.592 rows=711 loops=1)
+                                            Buffers: shared hit=1796
+                                            ->  Hash Join  (cost=1424.46..2496.14 rows=335 width=8) (actual time=5.749..16.135 rows=356 loops=1)
+                                                  Hash Cond: (pay.order_id = o.order_id)
+                                                  Buffers: shared hit=724
+                                                  ->  Seq Scan on payment pay  (cost=0.00..969.64 rows=38867 width=4) (actual time=0.007..7.165 rows=38843 loops=1)
+                                                        Filter: (payment_status = 'paid'::text)
+                                                        Rows Removed by Filter: 10248
+                                                        Buffers: shared hit=356
+                                                  ->  Hash  (cost=1418.00..1418.00 rows=517 width=4) (actual time=5.714..5.715 rows=523 loops=1)
+                                                        Buckets: 1024  Batches: 1  Memory Usage: 27kB
+                                                        Buffers: shared hit=368
+                                                        ->  Seq Scan on orders o  (cost=0.00..1418.00 rows=517 width=4) (actual time=0.013..5.585 rows=523 loops=1)
+                                                              Filter: ((order_date >= '2026-12-01'::date) AND (order_date < '2026-12-08'::date) AND (order_status <> 'canceled'::text))
+                                                              Rows Removed by Filter: 59477
+                                                              Buffers: shared hit=368
+                                            ->  Index Scan using order_item_pkey on order_item i  (cost=0.29..0.44 rows=2 width=18) (actual time=0.003..0.004 rows=2 loops=356)
+                                                  Index Cond: (order_id = pay.order_id)
+                                                  Buffers: shared hit=1072
+              ->  Memoize  (cost=0.14..0.26 rows=1 width=15) (actual time=0.000..0.000 rows=1 loops=92)
+                    Cache Key: p.brand_id
+                    Cache Mode: logical
+                    Hits: 87  Misses: 5  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                    Buffers: shared hit=10
+                    ->  Index Scan using brand_pkey on brand b  (cost=0.13..0.25 rows=1 width=15) (actual time=0.002..0.002 rows=1 loops=5)
+                          Index Cond: (brand_id = p.brand_id)
+                          Buffers: shared hit=10
+Planning:
+  Buffers: shared hit=40
+Planning Time: 0.548 ms
+Execution Time: 18.486 ms
+
+RUN 3
+Limit  (cost=2672.56..2672.57 rows=5 width=82) (actual time=21.607..21.611 rows=5 loops=1)
+  Buffers: shared hit=1808
+  ->  Sort  (cost=2672.56..2672.86 rows=120 width=82) (actual time=21.606..21.609 rows=5 loops=1)
+        Sort Key: ps.revenue DESC, p.sku
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=1808
+        ->  Nested Loop  (cost=2663.02..2670.57 rows=120 width=82) (actual time=21.514..21.582 rows=92 loops=1)
+              Buffers: shared hit=1808
+              ->  Hash Join  (cost=2662.88..2666.40 rows=120 width=75) (actual time=21.505..21.540 rows=92 loops=1)
+                    Hash Cond: (p.product_id = ps.product_id)
+                    Buffers: shared hit=1798
+                    ->  Seq Scan on product p  (cost=0.00..3.20 rows=120 width=39) (actual time=0.008..0.017 rows=120 loops=1)
+                          Buffers: shared hit=2
+                    ->  Hash  (cost=2661.38..2661.38 rows=120 width=44) (actual time=21.493..21.495 rows=92 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                          Buffers: shared hit=1796
+                          ->  Subquery Scan on ps  (cost=2658.68..2661.38 rows=120 width=44) (actual time=21.443..21.480 rows=92 loops=1)
+                                Buffers: shared hit=1796
+                                ->  HashAggregate  (cost=2658.68..2660.18 rows=120 width=44) (actual time=21.443..21.471 rows=92 loops=1)
+                                      Group Key: i.product_id
+                                      Batches: 1  Memory Usage: 96kB
+                                      Buffers: shared hit=1796
+                                      ->  Nested Loop  (cost=1424.76..2650.30 rows=670 width=14) (actual time=7.191..21.069 rows=711 loops=1)
+                                            Buffers: shared hit=1796
+                                            ->  Hash Join  (cost=1424.46..2496.14 rows=335 width=8) (actual time=7.178..19.653 rows=356 loops=1)
+                                                  Hash Cond: (pay.order_id = o.order_id)
+                                                  Buffers: shared hit=724
+                                                  ->  Seq Scan on payment pay  (cost=0.00..969.64 rows=38867 width=4) (actual time=0.008..8.812 rows=38843 loops=1)
+                                                        Filter: (payment_status = 'paid'::text)
+                                                        Rows Removed by Filter: 10248
+                                                        Buffers: shared hit=356
+                                                  ->  Hash  (cost=1418.00..1418.00 rows=517 width=4) (actual time=7.149..7.150 rows=523 loops=1)
+                                                        Buckets: 1024  Batches: 1  Memory Usage: 27kB
+                                                        Buffers: shared hit=368
+                                                        ->  Seq Scan on orders o  (cost=0.00..1418.00 rows=517 width=4) (actual time=0.013..7.083 rows=523 loops=1)
+                                                              Filter: ((order_date >= '2026-12-01'::date) AND (order_date < '2026-12-08'::date) AND (order_status <> 'canceled'::text))
+                                                              Rows Removed by Filter: 59477
+                                                              Buffers: shared hit=368
+                                            ->  Index Scan using order_item_pkey on order_item i  (cost=0.29..0.44 rows=2 width=18) (actual time=0.003..0.003 rows=2 loops=356)
+                                                  Index Cond: (order_id = pay.order_id)
+                                                  Buffers: shared hit=1072
+              ->  Memoize  (cost=0.14..0.26 rows=1 width=15) (actual time=0.000..0.000 rows=1 loops=92)
+                    Cache Key: p.brand_id
+                    Cache Mode: logical
+                    Hits: 87  Misses: 5  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                    Buffers: shared hit=10
+                    ->  Index Scan using brand_pkey on brand b  (cost=0.13..0.25 rows=1 width=15) (actual time=0.001..0.002 rows=1 loops=5)
+                          Index Cond: (brand_id = p.brand_id)
+                          Buffers: shared hit=10
+Planning:
+  Buffers: shared hit=40
+Planning Time: 0.756 ms
+Execution Time: 21.658 ms
+
+RUN 4
+Limit  (cost=2672.56..2672.57 rows=5 width=82) (actual time=18.719..18.723 rows=5 loops=1)
+  Buffers: shared hit=1808
+  ->  Sort  (cost=2672.56..2672.86 rows=120 width=82) (actual time=18.718..18.721 rows=5 loops=1)
+        Sort Key: ps.revenue DESC, p.sku
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=1808
+        ->  Nested Loop  (cost=2663.02..2670.57 rows=120 width=82) (actual time=18.472..18.558 rows=92 loops=1)
+              Buffers: shared hit=1808
+              ->  Hash Join  (cost=2662.88..2666.40 rows=120 width=75) (actual time=18.463..18.503 rows=92 loops=1)
+                    Hash Cond: (p.product_id = ps.product_id)
+                    Buffers: shared hit=1798
+                    ->  Seq Scan on product p  (cost=0.00..3.20 rows=120 width=39) (actual time=0.009..0.020 rows=120 loops=1)
+                          Buffers: shared hit=2
+                    ->  Hash  (cost=2661.38..2661.38 rows=120 width=44) (actual time=18.449..18.451 rows=92 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                          Buffers: shared hit=1796
+                          ->  Subquery Scan on ps  (cost=2658.68..2661.38 rows=120 width=44) (actual time=18.397..18.434 rows=92 loops=1)
+                                Buffers: shared hit=1796
+                                ->  HashAggregate  (cost=2658.68..2660.18 rows=120 width=44) (actual time=18.397..18.426 rows=92 loops=1)
+                                      Group Key: i.product_id
+                                      Batches: 1  Memory Usage: 96kB
+                                      Buffers: shared hit=1796
+                                      ->  Nested Loop  (cost=1424.76..2650.30 rows=670 width=14) (actual time=6.037..17.936 rows=711 loops=1)
+                                            Buffers: shared hit=1796
+                                            ->  Hash Join  (cost=1424.46..2496.14 rows=335 width=8) (actual time=6.024..16.598 rows=356 loops=1)
+                                                  Hash Cond: (pay.order_id = o.order_id)
+                                                  Buffers: shared hit=724
+                                                  ->  Seq Scan on payment pay  (cost=0.00..969.64 rows=38867 width=4) (actual time=0.015..7.128 rows=38843 loops=1)
+                                                        Filter: (payment_status = 'paid'::text)
+                                                        Rows Removed by Filter: 10248
+                                                        Buffers: shared hit=356
+                                                  ->  Hash  (cost=1418.00..1418.00 rows=517 width=4) (actual time=5.986..5.987 rows=523 loops=1)
+                                                        Buckets: 1024  Batches: 1  Memory Usage: 27kB
+                                                        Buffers: shared hit=368
+                                                        ->  Seq Scan on orders o  (cost=0.00..1418.00 rows=517 width=4) (actual time=0.131..5.924 rows=523 loops=1)
+                                                              Filter: ((order_date >= '2026-12-01'::date) AND (order_date < '2026-12-08'::date) AND (order_status <> 'canceled'::text))
+                                                              Rows Removed by Filter: 59477
+                                                              Buffers: shared hit=368
+                                            ->  Index Scan using order_item_pkey on order_item i  (cost=0.29..0.44 rows=2 width=18) (actual time=0.003..0.003 rows=2 loops=356)
+                                                  Index Cond: (order_id = pay.order_id)
+                                                  Buffers: shared hit=1072
+              ->  Memoize  (cost=0.14..0.26 rows=1 width=15) (actual time=0.000..0.000 rows=1 loops=92)
+                    Cache Key: p.brand_id
+                    Cache Mode: logical
+                    Hits: 87  Misses: 5  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                    Buffers: shared hit=10
+                    ->  Index Scan using brand_pkey on brand b  (cost=0.13..0.25 rows=1 width=15) (actual time=0.002..0.002 rows=1 loops=5)
+                          Index Cond: (brand_id = p.brand_id)
+                          Buffers: shared hit=10
+Planning:
+  Buffers: shared hit=40
+Planning Time: 0.463 ms
+Execution Time: 18.860 ms

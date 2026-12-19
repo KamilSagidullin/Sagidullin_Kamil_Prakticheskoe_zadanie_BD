@@ -1,0 +1,44 @@
+digraph STAR {
+  graph [layout=neato, overlap=false, bgcolor="#ffffff", pad="0.4", splines=true, fontname="DejaVu Sans", label="Схема «звезда» · оплаченные продажи", labelloc=t, fontsize=22];
+  node [shape=plain, fontname="DejaVu Sans", fontsize=11];
+  edge [color="#475569", fontname="DejaVu Sans", fontsize=10, arrowsize=0.8, labeldistance=1.3];
+  date [pos="0,260!", label=<
+    <TABLE BORDER="1" COLOR="#4c6986" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7">
+    <TR><TD BGCOLOR="#dbeafe"><B>dim_date</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> date_id</TD></TR>
+    <TR><TD ALIGN="LEFT">calendar_year</TD></TR>
+    <TR><TD ALIGN="LEFT">calendar_month</TD></TR>
+    <TR><TD ALIGN="LEFT">calendar_quarter</TD></TR>
+    </TABLE>>];
+  customer [pos="-270,0!", label=<
+    <TABLE BORDER="1" COLOR="#4c6986" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7">
+    <TR><TD BGCOLOR="#dbeafe"><B>dim_customer</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> customer_id</TD></TR>
+    <TR><TD ALIGN="LEFT">customer_name</TD></TR>
+    <TR><TD ALIGN="LEFT">city_name</TD></TR>
+    <TR><TD ALIGN="LEFT">region</TD></TR>
+    </TABLE>>];
+  product [pos="270,0!", label=<
+    <TABLE BORDER="1" COLOR="#4c6986" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7">
+    <TR><TD BGCOLOR="#dbeafe"><B>dim_product</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> product_id</TD></TR>
+    <TR><TD ALIGN="LEFT"><B>UQ</B> sku</TD></TR>
+    <TR><TD ALIGN="LEFT">product_name</TD></TR>
+    <TR><TD ALIGN="LEFT">category_name</TD></TR>
+    <TR><TD ALIGN="LEFT">brand_name</TD></TR>
+    </TABLE>>];
+  fact [pos="0,0!", label=<
+    <TABLE BORDER="1" COLOR="#1c766d" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7">
+    <TR><TD BGCOLOR="#ccfbf1"><B>fact_sales</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> order_id</TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK, FK</B> product_id</TD></TR>
+    <TR><TD ALIGN="LEFT"><B>FK</B> date_id</TD></TR>
+    <TR><TD ALIGN="LEFT"><B>FK</B> customer_id</TD></TR>
+    <TR><TD ALIGN="LEFT">quantity</TD></TR>
+    <TR><TD ALIGN="LEFT">unit_price</TD></TR>
+    <TR><TD ALIGN="LEFT">revenue (вычисляемое)</TD></TR>
+    </TABLE>>];
+  date -> fact [taillabel="1", headlabel="0..N"];
+  customer -> fact [taillabel="1", headlabel="0..N"];
+  product -> fact [taillabel="1", headlabel="0..N"];
+}

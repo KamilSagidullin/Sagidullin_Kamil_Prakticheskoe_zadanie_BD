@@ -1,0 +1,9 @@
+table_name,count
+city,6
+customer,1500
+category,6
+brand,5
+product,120
+orders,60000
+order_item,120000
+payment,49091

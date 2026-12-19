@@ -1,0 +1,79 @@
+digraph ER {
+  graph [rankdir=LR, bgcolor="#ffffff", pad="0.35", nodesep="0.6", ranksep="1.15", splines=polyline, fontname="DejaVu Sans", label="OLTP · интернет-магазин спортивного инвентаря", labelloc=t, fontsize=22];
+  node [shape=plain, fontname="DejaVu Sans", fontsize=11];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#475569", arrowsize=0.8, labeldistance=1.2];
+  city [label=<
+    <TABLE BORDER="1" COLOR="#4c6986" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+    <TR><TD COLSPAN="2" BGCOLOR="#dbeafe"><B>city</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> city_id</TD><TD ALIGN="LEFT">int</TD></TR>
+    <TR><TD ALIGN="LEFT">city_name</TD><TD ALIGN="LEFT">text</TD></TR>
+    <TR><TD ALIGN="LEFT">region</TD><TD ALIGN="LEFT">text</TD></TR>
+    <TR><TD COLSPAN="2" ALIGN="LEFT"><FONT COLOR="#475569">UQ (city_name, region)</FONT></TD></TR>
+    </TABLE>>];
+  customer [label=<
+    <TABLE BORDER="1" COLOR="#4c6986" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+    <TR><TD COLSPAN="2" BGCOLOR="#dbeafe"><B>customer</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> customer_id</TD><TD ALIGN="LEFT">int</TD></TR>
+    <TR><TD ALIGN="LEFT">full_name</TD><TD ALIGN="LEFT">text</TD></TR>
+    <TR><TD ALIGN="LEFT"><B>UQ</B> email</TD><TD ALIGN="LEFT">text</TD></TR>
+    <TR><TD ALIGN="LEFT"><B>FK</B> city_id</TD><TD ALIGN="LEFT">int</TD></TR>
+    </TABLE>>];
+  category [label=<
+    <TABLE BORDER="1" COLOR="#4c6986" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+    <TR><TD COLSPAN="2" BGCOLOR="#dbeafe"><B>category</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> category_id</TD><TD ALIGN="LEFT">int</TD></TR>
+    <TR><TD ALIGN="LEFT"><B>UQ</B> category_name</TD><TD ALIGN="LEFT">text</TD></TR>
+    </TABLE>>];
+  brand [label=<
+    <TABLE BORDER="1" COLOR="#4c6986" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+    <TR><TD COLSPAN="2" BGCOLOR="#dbeafe"><B>brand</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> brand_id</TD><TD ALIGN="LEFT">int</TD></TR>
+    <TR><TD ALIGN="LEFT"><B>UQ</B> brand_name</TD><TD ALIGN="LEFT">text</TD></TR>
+    </TABLE>>];
+  product [label=<
+    <TABLE BORDER="1" COLOR="#4c6986" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+    <TR><TD COLSPAN="2" BGCOLOR="#dbeafe"><B>product</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> product_id</TD><TD ALIGN="LEFT">int</TD></TR>
+    <TR><TD ALIGN="LEFT"><B>UQ</B> sku</TD><TD ALIGN="LEFT">text</TD></TR>
+    <TR><TD ALIGN="LEFT">product_name</TD><TD ALIGN="LEFT">text</TD></TR>
+    <TR><TD ALIGN="LEFT"><B>FK</B> category_id</TD><TD ALIGN="LEFT">int</TD></TR>
+    <TR><TD ALIGN="LEFT"><B>FK</B> brand_id</TD><TD ALIGN="LEFT">int</TD></TR>
+    <TR><TD ALIGN="LEFT">current_price</TD><TD ALIGN="LEFT">numeric(10,2)</TD></TR>
+    <TR><TD ALIGN="LEFT">stock_quantity</TD><TD ALIGN="LEFT">int</TD></TR>
+    </TABLE>>];
+  orders [label=<
+    <TABLE BORDER="1" COLOR="#4c6986" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+    <TR><TD COLSPAN="2" BGCOLOR="#dbeafe"><B>orders</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> order_id</TD><TD ALIGN="LEFT">int</TD></TR>
+    <TR><TD ALIGN="LEFT"><B>FK</B> customer_id</TD><TD ALIGN="LEFT">int</TD></TR>
+    <TR><TD ALIGN="LEFT">order_date</TD><TD ALIGN="LEFT">date</TD></TR>
+    <TR><TD ALIGN="LEFT">order_status</TD><TD ALIGN="LEFT">text</TD></TR>
+    </TABLE>>];
+  payment [label=<
+    <TABLE BORDER="1" COLOR="#64748b" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+    <TR><TD COLSPAN="2" BGCOLOR="#e2e8f0"><B>payment</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK, FK</B> order_id</TD><TD ALIGN="LEFT">int</TD></TR>
+    <TR><TD ALIGN="LEFT">method</TD><TD ALIGN="LEFT">text</TD></TR>
+    <TR><TD ALIGN="LEFT">payment_status</TD><TD ALIGN="LEFT">text</TD></TR>
+    <TR><TD ALIGN="LEFT">amount</TD><TD ALIGN="LEFT">numeric(14,2)</TD></TR>
+    <TR><TD ALIGN="LEFT">paid_at (nullable)</TD><TD ALIGN="LEFT">timestamp</TD></TR>
+    </TABLE>>];
+  order_item [label=<
+    <TABLE BORDER="1" COLOR="#1c766d" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+    <TR><TD COLSPAN="2" BGCOLOR="#ccfbf1"><B>order_item</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK, FK</B> order_id</TD><TD ALIGN="LEFT">int</TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK, FK</B> product_id</TD><TD ALIGN="LEFT">int</TD></TR>
+    <TR><TD ALIGN="LEFT">quantity</TD><TD ALIGN="LEFT">int</TD></TR>
+    <TR><TD ALIGN="LEFT">unit_price</TD><TD ALIGN="LEFT">numeric(10,2)</TD></TR>
+    </TABLE>>];
+  {rank=same; city; category; brand}
+  {rank=same; customer; product}
+  {rank=same; payment; order_item}
+  city -> customer [taillabel="1", headlabel="0..N"];
+  customer -> orders [taillabel="1", headlabel="0..N"];
+  category -> product [taillabel="1", headlabel="0..N"];
+  brand -> product [taillabel="1", headlabel="0..N"];
+  orders -> order_item [taillabel="1", headlabel="0..N"];
+  product -> order_item [taillabel="1", headlabel="0..N"];
+  orders -> payment [taillabel="1", headlabel="0..1"];
+}

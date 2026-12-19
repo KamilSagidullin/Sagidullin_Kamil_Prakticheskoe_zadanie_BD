@@ -1,0 +1,18 @@
+PostgreSQL 17.12 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+Режим: native, stand-alone backend (single-user), отдельная учебная база, fsync=off; тесты не требуют сервера и сетевых сокетов.
+PASS 01_schema.sql; 02_seed.sql
+PASS 03_cte_top_products.sql: 5 строк
+PASS 04_join_orders_payment.sql: 83 строки; LEFT JOIN сохраняет заказы без оплаты
+PASS 05_window_sales.sql: 72 строки
+PASS 06a_explain.sql: 4 запуска до и 4 после индекса
+До, мс: [22.293, 18.486, 21.658, 18.86]; медиана (повторы 2–4): 18.86
+После, мс: [14.187, 13.046, 14.585, 13.022]; медиана (повторы 2–4): 13.046
+PASS 06b_index.sql: исходные результаты CTE полностью совпадают после индекса
+PASS 07_warehouse.sql; 08_load_warehouse.sql; 09_warehouse_query.sql
+PASS 10_verify.sql: проверены объемы, суммы, ETL, PK, FK, CHECK, UNIQUE, NOT NULL
+PASS 11_dashboard.sql; 12_verify_dashboard.sql: итоги совпадают с фактами
+PASS повторная загрузка витрины и повторная проверка
+NOTICE:  OK: объемы, суммы, ETL, PK, FK, CHECK, UNIQUE, NOT NULL; строк продаж: 77689, выручка: 472179913.50
+NOTICE:  OK: итоги аналитического представления совпадают с фактами
+NOTICE:  OK: объемы, суммы, ETL, PK, FK, CHECK, UNIQUE, NOT NULL; строк продаж: 77689, выручка: 472179913.50
+NOTICE:  OK: итоги аналитического представления совпадают с фактами
